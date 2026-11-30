@@ -1,5 +1,7 @@
 # Rotas alternativas na Grande Natal
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Compare links para trajetos com paradas diferentes e abra cada opção no Google Maps.
 
 ## Rodar
@@ -53,3 +55,13 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entrada
 ## Novo recurso
 
 Com `diagnostico: true`, exibe quantidade de alternativas e paradas cadastradas por modo. Os links existentes são preservados; não calcula distância ou trânsito em tempo real.
+
+## Código e roteiro de estudo
+
+Qual é a diferença entre construir um link com paradas e calcular a duração de um trajeto? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
+
+## Privacidade das rotas
+
+Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
