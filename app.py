@@ -4,15 +4,21 @@
 def texto(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
-    return value.strip()
+    cleaned = value.strip()
+    if len(cleaned) > 300 or any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
+        raise ValueError("Use texto com até 300 caracteres e sem controles.")
+    return cleaned
 
 
 def textos(items):
     if not isinstance(items, list):
         raise ValueError("Use uma lista de textos.")
+    if len(items) > 3:
+        raise ValueError("Use até 3 paradas por rota.")
     return [texto(item) for item in items]
 
 
+from collections.abc import Mapping, Set
 from urllib.parse import urlencode
 
 
@@ -27,7 +33,7 @@ def _url(acao, parametros):
 
 
 def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
-    if isinstance(paradas, (str, bytes)) or paradas is None:
+    if isinstance(paradas, (str, bytes, Mapping, Set)) or paradas is None:
         raise ValueError("As paradas devem ser uma sequência de endereços.")
     try:
         from itertools import islice
@@ -36,8 +42,10 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
         raise ValueError("As paradas devem ser uma sequência de endereços.") from exc
     if len(pontos) > 3 or any("|" in parada for parada in pontos):
         raise ValueError("Use até 3 paradas por link e evite o caractere |.")
-    if modo not in MODOS:
+    if not isinstance(modo, str) or modo not in MODOS:
         raise ValueError(f"Modo desconhecido: {modo}")
+    if type(evitar_pedagios) is not bool:
+        raise ValueError("evitar_pedagios deve ser booleano.")
     params = {"origin": texto(origem), "destination": texto(destino), "travelmode": MODOS[modo]}
     if pontos:
         params["waypoints"] = "|".join(pontos)
@@ -57,6 +65,7 @@ def run(data):
     modo_padrao = data.get("modo")
     links = []
     nomes = set()
+    resumo = {}
     for opcao in alternativas:
         nome = texto(opcao["nome"])
         chave = nome.casefold()
@@ -67,11 +76,21 @@ def run(data):
         if type(evitar) is not bool:
             raise ValueError("evitar_pedagios precisa ser verdadeiro ou falso.")
         modo = texto(opcao.get("modo", modo_padrao))
-        url = rota(data["origem"], data["destino"], modo, textos(opcao["paradas"]), evitar)
+        paradas = textos(opcao["paradas"])
+        url = rota(data["origem"], data["destino"], modo, paradas, evitar)
+        grupo = resumo.setdefault(modo, {"alternativas": 0, "paradas": 0})
+        grupo["alternativas"] += 1
+        grupo["paradas"] += len(paradas)
         links.append({"nome": nome, "google_maps": url})
     if not links:
         raise ValueError("Cadastre pelo menos uma rota.")
-    return {"rotas": links, "quantidade": len(links)}
+    resultado = {"rotas": links, "quantidade": len(links)}
+    diagnostico = data.get("diagnostico", False)
+    if type(diagnostico) is not bool:
+        raise ValueError("diagnostico deve ser booleano.")
+    if diagnostico:
+        resultado["resumo_por_modo"] = resumo
+    return resultado
 
 
 import argparse
