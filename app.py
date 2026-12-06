@@ -54,7 +54,7 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
     return _url("dir/", params)
 
 
-def run(data):
+def run(data, *, resumo_apenas=False):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     alternativas = data["alternativas"]
@@ -88,6 +88,8 @@ def run(data):
     diagnostico = data.get("diagnostico", False)
     if type(diagnostico) is not bool:
         raise ValueError("diagnostico deve ser booleano.")
+    if resumo_apenas:
+        return {"quantidade": len(links), "resumo_por_modo": resumo}
     if diagnostico:
         resultado["resumo_por_modo"] = resumo
     return resultado
@@ -119,7 +121,9 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar as alternativas de rota com seus links em CSV")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--csv", action="store_true", help="Exportar as alternativas de rota com seus links em CSV")
+    formatos.add_argument("--resumo", action="store_true", help="Exportar apenas totais, sem nomes, endereços ou links")
     args = parser.parse_args()
 
     try:
@@ -135,10 +139,12 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = run(data, resumo_apenas=args.resumo)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+        if args.resumo:
+            parser.exit(2, "Não foi possível gerar o resumo. Revise o JSON e o arquivo de entrada.\n")
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
