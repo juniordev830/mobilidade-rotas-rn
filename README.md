@@ -64,4 +64,8 @@ Mantido por [João Junior](https://github.com/juniordev830).
 
 ## Privacidade das rotas
 
+Para compartilhar somente totais, rode `python app.py exemplo.json --resumo`.
+O modo mostra contagens por meio de transporte, sem nomes de alternativas,
+endereços ou links. Use-o no lugar de `--csv`, que inclui links completos.
+
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
