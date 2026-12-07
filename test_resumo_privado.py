@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 import subprocess
 import sys
@@ -50,3 +52,28 @@ class ResumoPrivadoTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         self.assertIn("not allowed with argument", result.stderr)
+
+    def test_csv_contains_only_aggregate_columns(self):
+        result = cli("--resumo-csv")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        reader = csv.DictReader(io.StringIO(result.stdout), delimiter=";")
+        self.assertEqual(reader.fieldnames, ["modo", "alternativas", "paradas"])
+        self.assertEqual(list(reader), [
+            {"modo": "carro", "alternativas": "1", "paradas": "1"},
+            {"modo": "bicicleta", "alternativas": "1", "paradas": "0"},
+        ])
+
+    def test_csv_summary_does_not_print_invalid_data(self):
+        result = cli("--resumo-csv", data={**DATA, "alternativas": [DATA["alternativas"][0]] * 2})
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("Revise o JSON", result.stderr)
+        self.assertNotIn("sintético", result.stderr)
+
+    def test_csv_summary_excludes_other_output_modes(self):
+        for option in ("--resumo", "--csv"):
+            with self.subTest(option=option):
+                result = cli("--resumo-csv", option)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("not allowed with argument", result.stderr)

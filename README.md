@@ -65,6 +65,7 @@ Mantido por [João Junior](https://github.com/juniordev830).
 ## Privacidade das rotas
 
 Para compartilhar somente totais, rode `python app.py exemplo.json --resumo`.
+Use `--resumo-csv` para exportar apenas as colunas `modo;alternativas;paradas` para uma planilha, sem endereços ou links.
 O modo mostra contagens por meio de transporte, sem nomes de alternativas,
 endereços ou links. Use-o no lugar de `--csv`, que inclui links completos.
 
