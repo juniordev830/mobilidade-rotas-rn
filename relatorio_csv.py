@@ -21,3 +21,10 @@ def escrever_csv(relatorio, destino):
     escritor.writerow(('nome', 'google_maps'))
     for linha in linhas(relatorio):
         escritor.writerow([celula(valor) for valor in linha])
+
+
+def escrever_resumo_csv(relatorio, destino):
+    escritor = csv.writer(destino, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
+    escritor.writerow(("modo", "alternativas", "paradas"))
+    for modo, totais in relatorio["resumo_por_modo"].items():
+        escritor.writerow((modo, totais["alternativas"], totais["paradas"]))

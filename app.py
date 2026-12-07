@@ -98,7 +98,7 @@ def run(data, *, resumo_apenas=False):
 import argparse
 from contextlib import nullcontext
 import sys
-from relatorio_csv import escrever_csv
+from relatorio_csv import escrever_csv, escrever_resumo_csv
 import json
 from pathlib import Path
 
@@ -124,7 +124,10 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--csv", action="store_true", help="Exportar as alternativas de rota com seus links em CSV")
     formatos.add_argument("--resumo", action="store_true", help="Exportar apenas totais, sem nomes, endereços ou links")
+    formatos.add_argument("--resumo-csv", action="store_true",
+                          help="Exportar apenas totais por modo em CSV, sem endereços")
     args = parser.parse_args()
+    apenas_resumo = args.resumo or args.resumo_csv
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -139,17 +142,19 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, resumo_apenas=args.resumo)
+        result = run(data, resumo_apenas=apenas_resumo)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
-        if args.resumo:
+        if apenas_resumo:
             parser.exit(2, "Não foi possível gerar o resumo. Revise o JSON e o arquivo de entrada.\n")
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
         escrever_csv(result, sys.stdout)
+    elif args.resumo_csv:
+        escrever_resumo_csv(result, sys.stdout)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
