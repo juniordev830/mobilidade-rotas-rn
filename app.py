@@ -7,6 +7,8 @@ def texto(value):
     cleaned = value.strip()
     if len(cleaned) > 300 or any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
         raise ValueError("Use texto com até 300 caracteres e sem controles.")
+    if any(0xD800 <= ord(ch) <= 0xDFFF for ch in cleaned):
+        raise ValueError("O texto contém um caractere Unicode incompleto.")
     return cleaned
 
 
@@ -19,6 +21,7 @@ def textos(items):
 
 
 from collections.abc import Mapping, Set
+from unicodedata import normalize
 from urllib.parse import urlencode
 
 
@@ -68,7 +71,7 @@ def run(data, *, resumo_apenas=False):
     resumo = {}
     for opcao in alternativas:
         nome = texto(opcao["nome"])
-        chave = nome.casefold()
+        chave = normalize("NFC", normalize("NFC", nome).casefold())
         if chave in nomes:
             raise ValueError(f"Nome de alternativa repetido: {nome}.")
         nomes.add(chave)
