@@ -29,6 +29,12 @@ Cada alternativa pode ter até três paradas nomeadas, na ordem de passagem. Esc
 }
 ```
 
+Para mostrar apenas um meio de transporte, use `python app.py exemplo.json --modo bicicleta`
+(ou combine com `--csv`, `--resumo` ou `--resumo-csv`). O filtro usa o modo final
+de cada alternativa: a escolha nela prevalece sobre o modo padrão. Os totais
+consideram só as alternativas selecionadas; sem correspondências, a seleção
+fica vazia e o CSV mantém o cabeçalho. Todas as alternativas ainda são validadas.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
