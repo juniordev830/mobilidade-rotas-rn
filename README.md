@@ -35,6 +35,11 @@ de cada alternativa: a escolha nela prevalece sobre o modo padrão. Os totais
 consideram só as alternativas selecionadas; sem correspondências, a seleção
 fica vazia e o CSV mantém o cabeçalho. Todas as alternativas ainda são validadas.
 
+Para comparar trajetos mais simples, use
+`python app.py exemplo.json --max-paradas 0` para selecionar rotas diretas.
+O teto é inclusivo (0 a 3) e pode ser combinado com `--modo`, CSV ou resumo.
+Sem esse filtro, todas as alternativas elegíveis continuam no relatório.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
