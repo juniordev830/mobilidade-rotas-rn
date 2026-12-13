@@ -57,11 +57,13 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
     return _url("dir/", params)
 
 
-def run(data, *, resumo_apenas=False, filtrar_modo=None):
+def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     if filtrar_modo is not None and (not isinstance(filtrar_modo, str) or filtrar_modo not in MODOS):
         raise ValueError("Use um modo válido para filtrar o relatório.")
+    if max_paradas is not None and (type(max_paradas) is not int or not 0 <= max_paradas <= 3):
+        raise ValueError("Use um máximo de 0 a 3 paradas.")
     alternativas = data["alternativas"]
     if not isinstance(alternativas, list) or not 1 <= len(alternativas) <= 25 or any(
         not isinstance(item, dict) for item in alternativas
@@ -84,6 +86,8 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None):
         paradas = textos(opcao["paradas"])
         url = rota(data["origem"], data["destino"], modo, paradas, evitar)
         if filtrar_modo is not None and modo != filtrar_modo:
+            continue
+        if max_paradas is not None and len(paradas) > max_paradas:
             continue
         grupo = resumo.setdefault(modo, {"alternativas": 0, "paradas": 0})
         grupo["alternativas"] += 1
@@ -127,6 +131,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--modo", choices=MODOS, help="Mostrar só alternativas neste modo de transporte")
+    parser.add_argument("--max-paradas", type=int, choices=range(4), metavar="N",
+                        help="Selecionar alternativas com até N paradas (0 a 3)")
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--csv", action="store_true", help="Exportar as alternativas de rota com seus links em CSV")
     formatos.add_argument("--resumo", action="store_true", help="Exportar apenas totais, sem nomes, endereços ou links")
@@ -148,7 +154,8 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data, resumo_apenas=apenas_resumo, filtrar_modo=args.modo)
+        result = run(data, resumo_apenas=apenas_resumo, filtrar_modo=args.modo,
+                     max_paradas=args.max_paradas)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
