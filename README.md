@@ -81,6 +81,8 @@ Mantido por [João Junior](https://github.com/juniordev830).
 
 Para compartilhar somente totais, rode `python app.py exemplo.json --resumo`.
 Use `--resumo-csv` para exportar apenas as colunas `modo;alternativas;paradas` para uma planilha, sem endereços ou links.
+Os dois resumos validam origem, destino e alternativas, mas não geram links.
+Por isso, o limite de tamanho do link não impede a contagem em resumo.
 O modo mostra contagens por meio de transporte, sem nomes de alternativas,
 endereços ou links. Use-o no lugar de `--csv`, que inclui links completos.
 
