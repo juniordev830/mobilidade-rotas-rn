@@ -70,6 +70,8 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
     ):
         raise ValueError("Informe entre 1 e 25 alternativas, cada uma como objeto.")
     modo_padrao = data.get("modo")
+    origem, destino = texto(data["origem"]), texto(data["destino"])
+    quantidade = 0
     links = []
     nomes = set()
     resumo = {}
@@ -84,7 +86,13 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
             raise ValueError("evitar_pedagios precisa ser verdadeiro ou falso.")
         modo = texto(opcao.get("modo", modo_padrao))
         paradas = textos(opcao["paradas"])
-        url = rota(data["origem"], data["destino"], modo, paradas, evitar)
+        if resumo_apenas:
+            if modo not in MODOS:
+                raise ValueError("Modo desconhecido.")
+            if any("|" in parada for parada in paradas):
+                raise ValueError("Evite o caractere | nas paradas.")
+        else:
+            url = rota(origem, destino, modo, paradas, evitar)
         if filtrar_modo is not None and modo != filtrar_modo:
             continue
         if max_paradas is not None and len(paradas) > max_paradas:
@@ -92,13 +100,15 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
         grupo = resumo.setdefault(modo, {"alternativas": 0, "paradas": 0})
         grupo["alternativas"] += 1
         grupo["paradas"] += len(paradas)
-        links.append({"nome": nome, "google_maps": url})
+        quantidade += 1
+        if not resumo_apenas:
+            links.append({"nome": nome, "google_maps": url})
     resultado = {"rotas": links, "quantidade": len(links)}
     diagnostico = data.get("diagnostico", False)
     if type(diagnostico) is not bool:
         raise ValueError("diagnostico deve ser booleano.")
     if resumo_apenas:
-        return {"quantidade": len(links), "resumo_por_modo": resumo}
+        return {"quantidade": quantidade, "resumo_por_modo": resumo}
     if diagnostico:
         resultado["resumo_por_modo"] = resumo
     return resultado

@@ -77,3 +77,36 @@ class ResumoPrivadoTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, "")
                 self.assertIn("not allowed with argument", result.stderr)
+
+    def test_resumos_nao_dependem_do_tamanho_do_link(self):
+        data = {
+            **DATA,
+            "origem": "á" * 300, "destino": "é" * 300,
+            "alternativas": [{"nome": "Alternativa fictícia", "paradas": ["ó" * 300]}],
+        }
+        for flag in ("--resumo", "--resumo-csv"):
+            with self.subTest(flag=flag):
+                result = cli(flag, data=data)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("Alternativa fictícia", result.stdout)
+                self.assertNotIn("google_maps", result.stdout)
+                if flag == "--resumo":
+                    self.assertEqual(json.loads(result.stdout), {
+                        "quantidade": 1, "resumo_por_modo": {"carro": {"alternativas": 1, "paradas": 1}},
+                    })
+                else:
+                    self.assertEqual(list(csv.reader(io.StringIO(result.stdout), delimiter=";"))[-1],
+                                     ["carro", "1", "1"])
+        detailed = cli(data=data)
+        self.assertEqual(detailed.returncode, 2)
+        self.assertEqual(detailed.stdout, "")
+        self.assertIn("limite do Google Maps", detailed.stderr)
+
+    def test_resumo_ainda_valida_modo_e_paradas_de_rotas_ocultas(self):
+        for invalid in ({"nome": "Inválida", "modo": "outro", "paradas": []},
+                        {"nome": "Inválida", "modo": "carro", "paradas": ["ponto | outro"]}):
+            data = {**DATA, "alternativas": [*DATA["alternativas"], invalid]}
+            result = cli("--resumo", "--modo", "bicicleta", data=data)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Inválida", result.stderr)
