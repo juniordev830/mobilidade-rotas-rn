@@ -69,7 +69,9 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
         not isinstance(item, dict) for item in alternativas
     ):
         raise ValueError("Informe entre 1 e 25 alternativas, cada uma como objeto.")
-    modo_padrao = data.get("modo")
+    modo_padrao = texto(data["modo"]) if "modo" in data else None
+    if modo_padrao is not None and modo_padrao not in MODOS:
+        raise ValueError("Modo padrão desconhecido.")
     origem, destino = texto(data["origem"]), texto(data["destino"])
     quantidade = 0
     links = []

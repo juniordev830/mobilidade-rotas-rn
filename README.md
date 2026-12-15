@@ -15,7 +15,7 @@ python -m unittest -v
 
 ## Uso
 
-Cada alternativa pode ter até três paradas nomeadas, na ordem de passagem. Escolha o modo padrão `carro`, `a-pe`, `bicicleta` ou `onibus` em `modo`. Para comparar meios de transporte no mesmo relatório, informe `modo` em uma alternativa; as demais continuam usando o modo padrão. Um modo desconhecido é rejeitado. O Google Maps permite usar a preferência de evitar pedágios onde aplicável.
+Cada alternativa pode ter até três paradas nomeadas, na ordem de passagem. Escolha o modo padrão `carro`, `a-pe`, `bicicleta` ou `onibus` em `modo`. Para comparar meios de transporte no mesmo relatório, informe `modo` em uma alternativa; as demais continuam usando o modo padrão. Um modo desconhecido é rejeitado, mesmo que todas as alternativas substituam o modo padrão. Você pode omitir o campo de nível superior se todas as alternativas indicarem seu próprio modo. O Google Maps permite usar a preferência de evitar pedágios onde aplicável.
 
 ```json
 {
