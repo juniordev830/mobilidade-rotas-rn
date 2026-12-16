@@ -139,12 +139,26 @@ def rejeitar_constante_json(constante):
     raise ValueError(f"Constante numérica inválida em JSON: {constante}.")
 
 
+def verificar_campos(data):
+    campos = {"origem", "destino", "modo", "alternativas", "diagnostico"}
+    if extras := sorted(data.keys() - campos):
+        raise ValueError(f"Campo desconhecido no cenário: {extras[0]!r}.")
+    alternativas = data.get("alternativas")
+    if isinstance(alternativas, list):
+        for posicao, opcao in enumerate(alternativas, 1):
+            if isinstance(opcao, dict):
+                campos_opcao = {"nome", "modo", "paradas", "evitar_pedagios"}
+                if extras := sorted(opcao.keys() - campos_opcao):
+                    raise ValueError(f"Campo desconhecido na alternativa {posicao}: {extras[0]!r}.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--modo", choices=MODOS, help="Mostrar só alternativas neste modo de transporte")
     parser.add_argument("--max-paradas", type=int, choices=range(4), metavar="N",
                         help="Selecionar alternativas com até N paradas (0 a 3)")
+    parser.add_argument("--estrito", action="store_true", help="Rejeitar campos JSON desconhecidos")
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--csv", action="store_true", help="Exportar as alternativas de rota com seus links em CSV")
     formatos.add_argument("--resumo", action="store_true", help="Exportar apenas totais, sem nomes, endereços ou links")
@@ -166,6 +180,8 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        if args.estrito:
+            verificar_campos(data)
         result = run(data, resumo_apenas=apenas_resumo, filtrar_modo=args.modo,
                      max_paradas=args.max_paradas)
     except RecursionError:
