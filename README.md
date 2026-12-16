@@ -40,6 +40,19 @@ Para comparar trajetos mais simples, use
 O teto é inclusivo (0 a 3) e pode ser combinado com `--modo`, CSV ou resumo.
 Sem esse filtro, todas as alternativas elegíveis continuam no relatório.
 
+Use `--estrito` para rejeitar campos desconhecidos em todo o cenário,
+inclusive em alternativas excluídas por filtros. Exemplo sem gerar links:
+
+```bash
+python app.py exemplo.json --estrito --resumo
+```
+
+O exemplo válido imprime o mesmo resumo de sempre. Se houver um erro como
+`evitar_pedagio` no lugar de `evitar_pedagios`, o comando retorna código 2
+sem relatório. Na saída detalhada, o diagnóstico identifica o campo e,
+quando aplicável, a posição da alternativa; no resumo, a mensagem não
+revela nomes do arquivo. Sem `--estrito`, campos extras continuam aceitos.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
