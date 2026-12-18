@@ -4,6 +4,38 @@
 
 Compare links para trajetos com paradas diferentes e abra cada opção no Google Maps.
 
+## Mapa da arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+[`app.py`](app.py) compara alternativas e monta URLs localmente. Abrir as URLs no Maps é opcional; a ferramenta não calcula tempos ou distâncias. Os resumos não incluem nomes, endereços ou links.
+
+```mermaid
+flowchart TD
+  subgraph MAPA["Fluxo do projeto"]
+    Input("Arquivo JSON ou stdin<br/>exemplo.json")
+    CLI("Leitura e validação<br/>app.py")
+    Filters("Filtros por modo e paradas<br/>run em app.py")
+    Links("Links das alternativas<br/>rota em app.py")
+    Totals("Totais por modo<br/>run em app.py")
+    JSON("Relatório ou resumo<br/>JSON")
+    CSV("Tabela detalhada ou agregada<br/>relatorio_csv.py")
+    Input -->|"alimenta"| CLI
+    CLI -->|"seleciona com"| Filters
+    Filters -->|"gera no modo detalhado"| Links
+    Filters -->|"agrupa no resumo em"| Totals
+    Links -->|"compõe"| JSON
+    Links -->|"exporta por"| CSV
+    Totals -->|"emite em"| JSON
+    Totals -->|"exporta por"| CSV
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440
+  classDef output fill:#e6f4ea,stroke:#82a993,color:#20362b
+  class Input,CLI,Filters,Links,Totals,JSON card
+  class CSV output
+  style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642
+```
+
 ## Rodar
 
 Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
