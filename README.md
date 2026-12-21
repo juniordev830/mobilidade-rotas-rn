@@ -85,6 +85,13 @@ sem relatório. Na saída detalhada, o diagnóstico identifica o campo e,
 quando aplicável, a posição da alternativa; no resumo, a mensagem não
 revela nomes do arquivo. Sem `--estrito`, campos extras continuam aceitos.
 
+Para conferir se um cenário está pronto para o relatório detalhado sem
+imprimir nomes, endereços ou links, use `python app.py exemplo.json --validar`.
+A verificação é local: também testa se os links cabem no limite, mas não
+consulta o Google Maps. Sucesso é silencioso (código 0); entrada inválida
+recebe código 2 e mensagem genérica. Funciona com `-` e com `--estrito`,
+mas não com filtros nem formatos de relatório.
+
 ## Google Maps
 
 Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.

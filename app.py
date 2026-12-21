@@ -164,7 +164,11 @@ def main():
     formatos.add_argument("--resumo", action="store_true", help="Exportar apenas totais, sem nomes, endereços ou links")
     formatos.add_argument("--resumo-csv", action="store_true",
                           help="Exportar apenas totais por modo em CSV, sem endereços")
+    formatos.add_argument("--validar", action="store_true",
+                          help="Validar todo o cenário sem imprimir o relatório")
     args = parser.parse_args()
+    if args.validar and (args.modo is not None or args.max_paradas is not None):
+        parser.error("--validar não pode ser combinado com filtros")
     apenas_resumo = args.resumo or args.resumo_csv
 
     try:
@@ -187,9 +191,14 @@ def main():
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+        if args.validar:
+            parser.exit(2, "Não foi possível validar o cenário. Revise o JSON e o arquivo de entrada.\n")
         if apenas_resumo:
             parser.exit(2, "Não foi possível gerar o resumo. Revise o JSON e o arquivo de entrada.\n")
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+
+    if args.validar:
+        return
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
