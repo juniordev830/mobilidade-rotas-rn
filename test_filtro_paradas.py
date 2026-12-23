@@ -51,3 +51,42 @@ class FiltroParadasTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         self.assertNotIn("A|B", result.stderr)
+
+    def test_relatorios_agregados_concordam_no_limite_de_25_alternativas(self):
+        import csv
+        import io
+        import tempfile
+        data = {**DATA, "alternativas": [
+            {"nome": f"PRIVADO_{i}", "paradas": [f"Ponto fictício {j}" for j in range(i % 4)],
+             "modo": "carro" if i % 2 == 0 else "bicicleta"}
+            for i in range(25)
+        ]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "cenario.json"
+            raw = json.dumps(data).encode()
+            path.write_bytes(raw)
+            outputs = [subprocess.run(
+                [sys.executable, str(APP), str(path), "--max-paradas", "0", "--modo", "carro", flag],
+                capture_output=True, text=True, encoding="utf-8", timeout=10)
+                for flag in ("--resumo", "--resumo-csv")]
+            for output in outputs:
+                self.assertEqual(output.returncode, 0, output.stderr)
+                self.assertNotIn("PRIVADO_", output.stdout)
+                self.assertNotIn("Ponto fictício", output.stdout)
+                self.assertNotIn("google_maps", output.stdout)
+            self.assertEqual(json.loads(outputs[0].stdout), {"quantidade": 7,
+                "resumo_por_modo": {"carro": {"alternativas": 7, "paradas": 0}}})
+            self.assertEqual(list(csv.DictReader(io.StringIO(outputs[1].stdout), delimiter=";")),
+                             [{"modo": "carro", "alternativas": "7", "paradas": "0"}])
+            self.assertEqual(path.read_bytes(), raw)
+
+    def test_duplicidade_no_detalhe_identifica_posicao_sem_nome_privado(self):
+        data = {**DATA, "alternativas": [
+            {"nome": "TITULO_PRIVADO", "paradas": []},
+            {"nome": "TITULO_PRIVADO", "paradas": []},
+        ]}
+        result = self.execute(data=data)
+        self.assertEqual((result.returncode, result.stdout), (2, ""))
+        self.assertIn("Nome de alternativa repetido", result.stderr)
+        self.assertIn("2", result.stderr)
+        self.assertNotIn("TITULO_PRIVADO", result.stderr)

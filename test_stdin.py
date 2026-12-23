@@ -39,3 +39,18 @@ class StdinInputTest(unittest.TestCase):
                     self.assertEqual(result.returncode, 2)
                     self.assertIn(b"1 MB", result.stderr)
                     self.assertNotIn(b"Traceback", result.stderr)
+
+    @unittest.skipUnless(hasattr(__import__('os'), 'mkfifo'), 'requires POSIX FIFO')
+    def test_named_pipe_is_rejected_without_waiting_for_writer(self):
+        import os
+        from tempfile import TemporaryDirectory
+        script = Path(__file__).with_name("app.py")
+        with TemporaryDirectory() as directory:
+            pipe = Path(directory) / "pipe.json"
+            os.mkfifo(pipe)
+            for flags in ([], ["--resumo"], ["--validar"]):
+                result = subprocess.run([sys.executable, str(script), str(pipe), *flags],
+                                        capture_output=True, timeout=2)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, b"")
+                self.assertNotIn(str(pipe).encode(), result.stderr)

@@ -8,7 +8,7 @@ Compare links para trajetos com paradas diferentes e abra cada opção no Google
 
 <!-- mapa-arquitetura: referencia-2026-12-17 -->
 
-[`app.py`](app.py) compara alternativas e monta URLs localmente. Abrir as URLs no Maps é opcional; a ferramenta não calcula tempos ou distâncias. Os resumos não incluem nomes, endereços ou links.
+[`app.py`](app.py) compara alternativas e monta URLs localmente. Abrir as URLs no Maps é opcional; a ferramenta não calcula tempos ou distâncias. Os resumos não incluem nomes, endereços ou links. Nomes duplicados são diagnosticados pela posição da alternativa, sem repetir o nome.
 
 ```mermaid
 flowchart TD
@@ -20,15 +20,15 @@ flowchart TD
     Totals("Totais por modo<br/>run em app.py")
     JSON("Relatório ou resumo<br/>JSON")
     CSV("Tabela detalhada ou agregada<br/>relatorio_csv.py")
-    Input -->|"alimenta"| CLI
-    CLI -->|"seleciona com"| Filters
-    Filters -->|"gera no modo detalhado"| Links
-    Filters -->|"agrupa no resumo em"| Totals
-    Links -->|"compõe"| JSON
-    Links -->|"exporta por"| CSV
-    Totals -->|"emite em"| JSON
-    Totals -->|"exporta por"| CSV
+    Input --> CLI --> Filters
+    Filters --> Links
+    Filters --> Totals
+    Links --> JSON
+    Links --> CSV
+    Totals --> JSON
+    Totals --> CSV
   end
+  linkStyle default stroke:#51466e,stroke-width:2px;
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440
   classDef output fill:#e6f4ea,stroke:#82a993,color:#20362b
   class Input,CLI,Filters,Links,Totals,JSON card
@@ -38,7 +38,7 @@ flowchart TD
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Python 3.10 ou mais recente, sem dependências externas. Cada execução lê um JSON local ou a entrada padrão e imprime JSON por padrão; também oferece CSV, totais e validação silenciosa. Sucesso retorna 0 e entrada inválida retorna 2.
 
 ```bash
 python app.py exemplo.json
@@ -102,7 +102,7 @@ Versão inicial funcional por linha de comando, sem interface web. Usa apenas a 
 
 ## Exportação para planilha
 
-Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as alternativas de rota com seus links. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
+Use `python app.py exemplo.json --csv > relatorio.csv` para exportar as alternativas de rota com seus links. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. Use um nome novo para o destino: o redirecionamento do terminal pode truncar arquivos existentes. O JSON continua sendo a saída padrão.
 
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
@@ -116,10 +116,10 @@ válida e a ordem informada são mantidas no relatório. Texto com caracteres
 Unicode incompletos é rejeitado sem gerar relatório. O programa aceita de
 1 a 25 opções por consulta.
 
-Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entradas maiores são rejeitadas antes da decodificação e da geração de URLs.
+Arquivos regulares e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Em sistemas POSIX, FIFOs passados como caminhos são rejeitados sem aguardar um produtor; para ler de um pipeline explícito use `-`. Entradas maiores são rejeitadas antes da decodificação e da geração de URLs.
 
 
-## Novo recurso
+## Diagnóstico opcional
 
 Com `diagnostico: true`, exibe quantidade de alternativas e paradas cadastradas por modo. Os links existentes são preservados; não calcula distância ou trânsito em tempo real.
 

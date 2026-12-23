@@ -77,11 +77,11 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
     links = []
     nomes = set()
     resumo = {}
-    for opcao in alternativas:
+    for posicao, opcao in enumerate(alternativas, start=1):
         nome = texto(opcao["nome"])
         chave = normalize("NFC", normalize("NFC", nome).casefold())
         if chave in nomes:
-            raise ValueError(f"Nome de alternativa repetido: {nome}.")
+            raise ValueError(f"Nome de alternativa repetido na posição {posicao}.")
         nomes.add(chave)
         evitar = opcao.get("evitar_pedagios", False)
         if type(evitar) is not bool:
@@ -117,11 +117,11 @@ def run(data, *, resumo_apenas=False, filtrar_modo=None, max_paradas=None):
 
 
 import argparse
-from contextlib import nullcontext
 import sys
 from relatorio_csv import escrever_csv, escrever_resumo_csv
 import json
-from pathlib import Path
+import os
+import stat
 
 MAX_JSON_BYTES = 1_000_000
 
@@ -172,9 +172,19 @@ def main():
     apenas_resumo = args.resumo or args.resumo_csv
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
-        with entrada as source:
-            raw = source.read(MAX_JSON_BYTES + 1)
+        if args.entrada == "-":
+            raw = sys.stdin.buffer.read(MAX_JSON_BYTES + 1)
+        else:
+            # Inspect the opened descriptor; on POSIX a FIFO must not wait for a writer.
+            fd = os.open(args.entrada, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+                         | getattr(os, "O_BINARY", 0))
+            try:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    raise ValueError("A entrada deve ser um arquivo regular ou -.")
+                with os.fdopen(fd, "rb", closefd=False) as source:
+                    raw = source.read(MAX_JSON_BYTES + 1)
+            finally:
+                os.close(fd)
         if len(raw) > MAX_JSON_BYTES:
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(
