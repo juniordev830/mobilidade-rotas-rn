@@ -46,7 +46,7 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
     if len(pontos) > 3 or any("|" in parada for parada in pontos):
         raise ValueError("Use até 3 paradas por link e evite o caractere |.")
     if not isinstance(modo, str) or modo not in MODOS:
-        raise ValueError(f"Modo desconhecido: {modo}")
+        raise ValueError("Modo desconhecido. Use carro, a-pe, bicicleta ou onibus.")
     if type(evitar_pedagios) is not bool:
         raise ValueError("evitar_pedagios deve ser booleano.")
     params = {"origin": texto(origem), "destination": texto(destino), "travelmode": MODOS[modo]}
@@ -124,13 +124,20 @@ import os
 import stat
 
 MAX_JSON_BYTES = 1_000_000
+VERSION = "1.0.0"
+
+
+class ParserPrivado(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(2, "Argumentos inválidos. Consulte --help.\n")
 
 
 def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -142,18 +149,19 @@ def rejeitar_constante_json(constante):
 def verificar_campos(data):
     campos = {"origem", "destino", "modo", "alternativas", "diagnostico"}
     if extras := sorted(data.keys() - campos):
-        raise ValueError(f"Campo desconhecido no cenário: {extras[0]!r}.")
+        raise ValueError("Campo desconhecido no cenário.")
     alternativas = data.get("alternativas")
     if isinstance(alternativas, list):
         for posicao, opcao in enumerate(alternativas, 1):
             if isinstance(opcao, dict):
                 campos_opcao = {"nome", "modo", "paradas", "evitar_pedagios"}
                 if extras := sorted(opcao.keys() - campos_opcao):
-                    raise ValueError(f"Campo desconhecido na alternativa {posicao}: {extras[0]!r}.")
+                    raise ValueError(f"Campo desconhecido na alternativa {posicao}.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ParserPrivado(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--modo", choices=MODOS, help="Mostrar só alternativas neste modo de transporte")
     parser.add_argument("--max-paradas", type=int, choices=range(4), metavar="N",
@@ -175,6 +183,8 @@ def main():
         if args.entrada == "-":
             raw = sys.stdin.buffer.read(MAX_JSON_BYTES + 1)
         else:
+            if not stat.S_ISREG(os.stat(args.entrada).st_mode):
+                raise ValueError("A entrada deve ser um arquivo regular ou -.")
             # Inspect the opened descriptor; on POSIX a FIFO must not wait for a writer.
             fd = os.open(args.entrada, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
                          | getattr(os, "O_BINARY", 0))
@@ -205,6 +215,10 @@ def main():
             parser.exit(2, "Não foi possível validar o cenário. Revise o JSON e o arquivo de entrada.\n")
         if apenas_resumo:
             parser.exit(2, "Não foi possível gerar o resumo. Revise o JSON e o arquivo de entrada.\n")
+        if isinstance(exc, OSError):
+            parser.exit(2, "Não foi possível ler a entrada.\n")
+        if isinstance(exc, UnicodeError):
+            parser.exit(2, "Codificação inválida: use JSON UTF-8, UTF-16 ou UTF-32.\n")
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     if args.validar:

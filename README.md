@@ -1,6 +1,6 @@
 # Rotas alternativas na Grande Natal
 
-**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+**Navegação** · [Distribuição 1.0.0](docs/DISTRIBUICAO.md) · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
 
 Compare links para trajetos com paradas diferentes e abra cada opção no Google Maps.
 
@@ -81,9 +81,7 @@ python app.py exemplo.json --estrito --resumo
 
 O exemplo válido imprime o mesmo resumo de sempre. Se houver um erro como
 `evitar_pedagio` no lugar de `evitar_pedagios`, o comando retorna código 2
-sem relatório. Na saída detalhada, o diagnóstico identifica o campo e,
-quando aplicável, a posição da alternativa; no resumo, a mensagem não
-revela nomes do arquivo. Sem `--estrito`, campos extras continuam aceitos.
+sem relatório. Na saída detalhada, o diagnóstico indica o cenário ou posição da alternativa sem repetir a chave desconhecida; no resumo, a mensagem não revela nomes do arquivo. Sem `--estrito`, campos extras continuam aceitos.
 
 Para conferir se um cenário está pronto para o relatório detalhado sem
 imprimir nomes, endereços ou links, use `python app.py exemplo.json --validar`.
@@ -94,11 +92,11 @@ mas não com filtros nem formatos de relatório.
 
 ## Google Maps
 
-Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os valores numéricos no arquivo de exemplo são demonstrações.
+Os links seguem a documentação de [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started) e abrem o app ou site sem chave. Confira no Maps a rota oferecida, a cobertura de transporte e as condições do momento. Os nomes geográficos do exemplo servem apenas de demonstração; não são trajetos realizados nem dados pessoais.
 
 ## Estado do projeto
 
-Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+Versão local 1.0.0 por linha de comando, sem interface web. Licença [MIT](LICENSE). Consulte [distribuição reproduzível, benchmark e reversão](docs/DISTRIBUICAO.md). Use `python app.py --version` para conferir a versão. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
 
 ## Exportação para planilha
 
@@ -116,7 +114,7 @@ válida e a ordem informada são mantidas no relatório. Texto com caracteres
 Unicode incompletos é rejeitado sem gerar relatório. O programa aceita de
 1 a 25 opções por consulta.
 
-Arquivos regulares e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Em sistemas POSIX, FIFOs passados como caminhos são rejeitados sem aguardar um produtor; para ler de um pipeline explícito use `-`. Entradas maiores são rejeitadas antes da decodificação e da geração de URLs.
+Arquivos regulares e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Em sistemas POSIX, FIFOs passados como caminhos são rejeitados sem aguardar um produtor; para ler de um pipeline explícito use `-`. Entradas maiores são rejeitadas antes da decodificação e da geração de URLs. Diagnósticos não repetem caminhos, chaves arbitrárias nem argumentos inválidos. Os relatórios completos ainda incluem nomes e links.
 
 
 ## Diagnóstico opcional

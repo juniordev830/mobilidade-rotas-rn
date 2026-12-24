@@ -34,7 +34,8 @@ class CamposEstritosTest(unittest.TestCase):
         self.assertEqual(normal.returncode, 0, normal.stderr)
         estrito = self.cli("--max-paradas", "0", "--estrito", campos=campos)
         self.assertEqual((estrito.returncode, estrito.stdout), (2, ""))
-        self.assertIn("alternativa 2: 'evitar_pedagio'", estrito.stderr)
+        self.assertIn("alternativa 2.", estrito.stderr)
+        self.assertNotIn("evitar_pedagio", estrito.stderr)
 
     def test_rejeita_campo_global_com_diagnostico_privado_em_resumo(self):
         extras = {"campo-fictício": "valor privado"}
