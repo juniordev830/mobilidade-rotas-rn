@@ -51,7 +51,7 @@ class ResumoPrivadoTest(unittest.TestCase):
         result = cli("--resumo", "--csv")
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
-        self.assertIn("not allowed with argument", result.stderr)
+        self.assertIn("Argumentos inválidos", result.stderr)
 
     def test_csv_contains_only_aggregate_columns(self):
         result = cli("--resumo-csv")
@@ -76,7 +76,7 @@ class ResumoPrivadoTest(unittest.TestCase):
                 result = cli("--resumo-csv", option)
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, "")
-                self.assertIn("not allowed with argument", result.stderr)
+                self.assertIn("Argumentos inválidos", result.stderr)
 
     def test_resumos_nao_dependem_do_tamanho_do_link(self):
         data = {
